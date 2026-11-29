@@ -21,6 +21,36 @@ let
 	focusWorkspace = workspace: ''hl.dsp.focus({ workspace = "${workspace}" })'';
 	moveToWorkspace = workspace: ''hl.dsp.window.move({ workspace = "${workspace}" })'';
 
+	# A window floats at the size it first asked for, which can be bigger than
+	# the screen (Brave restores a saved 1920x1080 on the 1600x1000 panel).
+	# Hyprland only moves a floating window to fit, never shrinks it, so it hung
+	# off the screen under the bar and frame. Shrink it to the area inside the
+	# frame (the Lua API has no reserved area, so rebuild it from the tokens).
+	barOutputs = builtins.attrNames (lib.filterAttrs (_: output: output.bar) outputs);
+	floatInside = ''
+		function()
+			hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+			local window = hl.get_active_window()
+			if not (window and window.floating) then return end
+			local monitor = window.monitor
+			local rotated = monitor.transform % 2 == 1
+			local width = (rotated and monitor.height or monitor.width) / monitor.scale
+			local height = (rotated and monitor.width or monitor.height) / monitor.scale
+			local left = ${toString t.frame.thickness}
+			for _, name in ipairs({ ${luaList barOutputs} }) do
+				if name == monitor.name then left = ${toString t.frame.bar} end
+			end
+			local around = ${toString t.windows.gapsOut} + ${toString t.windows.border}
+			local maxWidth = math.floor(width - left - ${toString t.frame.thickness} - 2 * around)
+			local maxHeight = math.floor(height - 2 * ${toString t.frame.thickness} - 2 * around)
+			local size = window.size
+			if size.x <= maxWidth and size.y <= maxHeight then return end
+			local target = "address:" .. window.address
+			hl.dispatch(hl.dsp.window.resize({ x = math.min(size.x, maxWidth), y = math.min(size.y, maxHeight), window = target }))
+			hl.dispatch(hl.dsp.window.center({ window = target }))
+		end
+	'';
+
 	niloBinds = lib.optionals osConfig.nihil.nilo.enable
 	[
 		(bind "SUPER + SHIFT + code:201" (exec "nihil-ipc nilo toggle"))
@@ -38,7 +68,7 @@ let
 		wallpapers = exec "nihil-ipc drawers toggle wallpapers";
 		overview = ''hl.dsp.global("quickshell:nihil-overview")'';
 		close = "hl.dsp.window.close()";
-		float = ''hl.dsp.window.float({ action = "toggle" })'';
+		float = floatInside;
 		maximize = withSound sound.fullscreen ''hl.dsp.window.fullscreen({ mode = "maximized" })'';
 		fullscreen = withSound sound.fullscreen ''hl.dsp.window.fullscreen({ mode = "fullscreen" })'';
 		special = withSound sound.special "hl.dsp.workspace.toggle_special()";
