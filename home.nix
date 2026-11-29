@@ -5,6 +5,7 @@
 	imports =
 	[
 		./home/gtk.nix
+		./home/qt.nix
 		./home/nvim.nix
 		./home/zsh.nix
 		./home/thunar.nix
