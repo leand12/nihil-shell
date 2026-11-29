@@ -78,8 +78,16 @@ let
 		echo "nihil-greeter: Quickshell didn't come up, ReGreet instead" >&2
 		kill "$pid" 2> /dev/null
 		wait "$pid" 2> /dev/null
-		exec ${lib.getExe config.programs.regreet.package}
+		exec ${lib.getExe pkgs.regreet}
 	'';
+
+	# greetd starts programs.regreet.package the way ReGreet's module and Stylix
+	# expect (in cage, under dbus-run-session), so this takes its place rather
+	# than overriding greetd's command, which Stylix warns about. It carries
+	# ReGreet's version, which picks the state directory the fallback uses.
+	launcher = pkgs.runCommand "nihil-greeter-launcher"
+		{ inherit (pkgs.regreet) version; meta.mainProgram = "nihil-greeter"; }
+		"mkdir -p $out/bin && ln -s ${start} $out/bin/nihil-greeter";
 in
 {
 	options.nihil.greeter = lib.mkOption
@@ -93,8 +101,7 @@ in
 	};
 	config = lib.mkIf (nihil.greeter == "nihil")
 	{
-		services.greetd.settings.default_session.command = lib.mkForce
-			"${pkgs.dbus}/bin/dbus-run-session ${lib.getExe pkgs.cage} ${lib.escapeShellArgs config.programs.regreet.cageArgs} -- ${start}";
+		programs.regreet.package = launcher;
 
 		systemd.tmpfiles.rules =
 		[
