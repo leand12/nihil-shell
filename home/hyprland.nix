@@ -87,14 +87,13 @@ let
 			(bindWith keys.screenshot (exec "nihil-shot screen") { locked = true; })
 		++ lib.optional (keys.snip or null != null)
 			(bindWith keys.snip (exec "nihil-shot region") { locked = true; })
-		++ lib.optional (keys.screenshot != null && !(hasShift keys.screenshot))
-			(bind "SHIFT + ${keys.screenshot}" (exec "nihil-record toggle screen"))
-		++ lib.optional (keys.snip or null != null && !(hasShift keys.snip))
-			(bind "SHIFT + ${keys.snip}" (exec "nihil-record toggle region"));
+		++ lib.optional (keys.record or null != null)
+			(bind keys.record (exec "nihil-record toggle screen"))
+		++ lib.optional (keys.recordArea or null != null)
+			(bind keys.recordArea (exec "nihil-record toggle region"));
 
 	trim = text: let m = builtins.match "[[:space:]]*(.*[^[:space:]])[[:space:]]*" text; in if m == null then "" else lib.head m;
 	parts = combo: lib.filter (part: part != "") (map trim (lib.splitString "+" combo));
-	hasShift = combo: lib.elem "SHIFT" (map lib.toUpper (parts combo));
 	normal = combo: lib.concatStringsSep "+" (lib.sort (a: b: a < b)
 		(map (part: let up = lib.toUpper part; in if up == "CONTROL" then "CTRL" else up) (parts combo)));
 	takenBy = name: combo: combo != null && lib.elem (normal combo) (map normal (lib.filter (other: other != null)

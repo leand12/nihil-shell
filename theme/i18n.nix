@@ -399,8 +399,10 @@
 		bindToSpecial = "Ventana al especial";
 		bindNextWorkspace = "Siguiente escritorio";
 		bindOverview = "Todos los escritorios; mantenida, elegir uno";
-		bindScreenshot = "Captura de la pantalla; con SHIFT, grabarla";
-		bindSnip = "Captura de una zona (la tecla de recortes); con SHIFT, grabarla";
+		bindScreenshot = "Captura de la pantalla";
+		bindSnip = "Captura de una zona";
+		bindRecord = "Grabar la pantalla; otra vez, parar";
+		bindRecordArea = "Grabar una zona; otra vez, parar";
 		screenshotsDir = "Capturas";
 		screenshotSaved = "Captura guardada y copiada";
 		recordSaved = "Grabación guardada y copiada";
@@ -930,8 +932,10 @@
 		bindToSpecial = "Window to the special one";
 		bindNextWorkspace = "Next workspace";
 		bindOverview = "All workspaces; held, choose one";
-		bindScreenshot = "Screenshot of the screen; with SHIFT, record it";
-		bindSnip = "Screenshot of an area (the snipping key); with SHIFT, record it";
+		bindScreenshot = "Screenshot of the screen";
+		bindSnip = "Screenshot of an area";
+		bindRecord = "Record the screen; again, stop";
+		bindRecordArea = "Record an area; again, stop";
 		screenshotsDir = "Screenshots";
 		screenshotSaved = "Screenshot saved and copied";
 		recordSaved = "Recording saved and copied";

@@ -24,6 +24,8 @@ let
         overview = "SUPER + A";
         screenshot = "PRINT";
         snip = "XF86SelectiveScreenshot";
+        record = "SHIFT + PRINT";
+        recordArea = "SHIFT + XF86SelectiveScreenshot";
     };
 
     programs =
